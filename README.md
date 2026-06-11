@@ -104,5 +104,5 @@ Proyecto desarrollado por **Fede Barrios** ([@fedebarriosd](https://github.com/f
 ---
 
 ## Licencia
-Este proyecto se distribuye bajo la **GNU General Public License v3.0**.  
+Este proyecto se distribuye bajo la **GNU Affero General Public License 3.0**.  
 Podés usarlo, modificarlo y redistribuirlo, pero cualquier trabajo derivado debe mantener la misma licencia.
