@@ -1,0 +1,20 @@
+# Build output
+/build/
+/build-*/
+/out/
+/cmake-build-*/
+CMakeCache.txt
+CMakeFiles/
+compile_commands.json
+*.o
+*.a
+
+# IDE / editor state
+.idea/
+.vscode/
+.vs/
+*.swp
+
+# OS noise
+.DS_Store
+Thumbs.db

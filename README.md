@@ -1,108 +1,117 @@
-# Chess C + raylib
+# Chess
 
-Ajedrez en C con interfaz gráfica usando [raylib](https://www.raylib.com/).  
-Incluye selección con clic, animaciones de movimiento (incl. enroque), promoción con modal, resaltado de movimientos, overlay de jaque/jaque mate y sonidos.
+A complete two-player chess game written in C11 with [raylib](https://www.raylib.com/), built on a small, fast and fully tested bitboard rules engine.
 
----
+[Leer en español](README.es.md)
 
-## Requisitos
+![Chess screenshot](docs/screenshot.png)
 
-- **CMake** ≥ 3.16
-- Compilador C (GCC/Clang en Linux, MinGW o MSVC en Windows)
-- **raylib**
-- Carpeta `assets/` con:
-    - Piezas PNG (`wP.png`, `bP.png`, …, `wK.png`, `bK.png`)
-    - Sonidos WAV (`move.wav`, `capture.wav`, `castle.wav`, `promo.wav`, `check.wav`)
-        - ⚠️ **Formato recomendado:** WAV **PCM 16-bit**, 44.1 kHz o 48 kHz
+## Features
 
-Estructura esperada del repo:
-chess-c/
-├─ CMakeLists.txt
-├─ src/
-│ ├─ main.c
-│ ├─ board.c
-│ └─ board.h
-└─ assets/
-├─ wP.png … bK.png
-├─ move.wav capture.wav castle.wav promo.wav check.wav
+- **Full rules**: castling, en passant, promotion (with a picker), check, checkmate, stalemate, insufficient material, fifty-move rule and threefold repetition.
+- **Polished interface**: click-to-move and drag-and-drop, legal-move hints, last-move and check highlighting, animated moves (including castling), board coordinates, sound effects, resizable window and a board you can flip.
+- **Game panel**: side to move, check and result status, captured material with the material balance, and a scrolling move list in standard algebraic notation.
+- **Take-backs**: undo as many moves as you like.
+- **FEN support**: copy the current position to the clipboard or paste one to start from it.
+- **Fast engine**: legal move generation using bitboards and ray attacks, validated against published perft results (about 100 million nodes per second on a recent laptop).
+- **Clean separation**: the rules engine (`src/core`) has no graphics dependency and is covered by automated tests.
 
----
+## Building
 
-## Instalación y ejecución
+Requirements: a C11 compiler and [CMake](https://cmake.org/) 3.16 or newer. If raylib 5.5+ is not installed, CMake downloads and builds it for you (set `-DCHESS_FETCH_RAYLIB=OFF` to disable this).
 
-### Linux
-
-#### Arch
 ```bash
-sudo pacman -S --needed cmake make gcc raylib
 git clone https://github.com/Fedebarriosd/chess-c.git
 cd chess-c
-cmake -B build -S .
+cmake -B build
 cmake --build build -j
 ./build/chess
 ```
 
-#### Ubuntu / Debian
+The executable looks for its `assets/` folder next to itself, so it can be launched from anywhere.
+
+<details>
+<summary>Platform notes</summary>
+
+**Linux**: when raylib is downloaded rather than installed, its build needs the usual X11/OpenGL development headers. On Debian/Ubuntu:
+
 ```bash
-sudo apt update
-sudo apt install -y cmake build-essential libraylib-dev
-git clone https://github.com/Fedebarriosd/chess-c.git
-cd chess-c
-cmake -B build -S .
-cmake --build build -j
-./build/chess
+sudo apt install build-essential cmake libasound2-dev libx11-dev libxrandr-dev libxi-dev \
+    libgl1-mesa-dev libxcursor-dev libxinerama-dev libwayland-dev libxkbcommon-dev
 ```
 
-> Si libraylib-dev no está disponible en tu distro, instala raylib manualmente:
-https://github.com/raysan5/raylib
+On Arch, `sudo pacman -S --needed cmake gcc raylib` is enough.
 
-### Windows
-#### Opción A: MSYS2 + MinGW (simple y rápido)
-1. Instala [MSYS2](https://www.msys2.org/)
-2. Abre MSYS2 MinGW 64-bit y ejecuta:
+**macOS**: `brew install cmake raylib`, then build as above.
+
+**Windows**: use Visual Studio (with the "Desktop development with C++" workload) or MSYS2/MinGW and run the same CMake commands. With MSVC the executable ends up in `build\Release\`.
+
+</details>
+
+### Installing
+
 ```bash
-pacman -S --needed mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake mingw-w64-x86_64-make mingw-w64-x86_64-raylib git
-git clone https://github.com/Fedebarriosd/chess-c.git
-cd chess-c
-cmake -B build -S . -G "MinGW Makefiles"
-cmake --build build -j
-./build/chess.exe
+cmake --install build --prefix ~/.local
 ```
 
-#### Opción B: Visual Studio (MSVC) + vspkg
-1. Instala Visual Studio con Desktop development with C++.
-2. Instala vcpkg y raylib:
-```powershell
-.\vcpkg install raylib:x64-windows
-```
-3. Configura CMake con el toolchain de vcpkg (o integra vcpkg como triplet por defecto).
-4. Compila y ejecuta desde Visual Studio.
+### Build options
 
----
+| Option | Default | Description |
+| --- | --- | --- |
+| `CHESS_BUILD_APP` | `ON` | Build the graphical application (needs raylib) |
+| `CHESS_BUILD_TESTS` | `ON` | Build the test suite |
+| `CHESS_BUILD_TOOLS` | `ON` | Build the `chess-perft` command line tool |
+| `CHESS_FETCH_RAYLIB` | `ON` | Download raylib when it is not installed |
+| `CHESS_SANITIZE` | `OFF` | Enable AddressSanitizer and UBSan |
 
-## Controles
-- Click izquierdo (M1): seleccionar y mover pieza.
-- Click derecho (M2): cancelar selección.
-- F3: mostrar / ocultar debug.
-- ESC: cerrar juego / cancelar promoción
+## Controls
 
----
+| Input | Action |
+| --- | --- |
+| Left click / drag | Select a piece, then click or drop it on a highlighted square |
+| Right click, `Esc` | Cancel the selection |
+| `Q` `R` `B` `N` | Choose the promotion piece (or click it) |
+| `U`, `Backspace`, `←` | Undo the last move |
+| `N` | New game (press twice while a game is in progress) |
+| `F` | Flip the board |
+| `Ctrl+C` / `Ctrl+V` | Copy the current position as FEN / start from a FEN on the clipboard |
+| `F3` | Toggle the debug overlay (FPS, FEN) |
 
-## Troubleshooting
-- No se escuchan sonidos: convertir WAV a formato PCM 16-bit con ffmpeg (recomendado).
+A position can also be given on the command line: `chess --fen "<FEN>"`.
+
+## Tests and tools
+
 ```bash
-ffmpeg -i input.wav -acodec pcm_s16le -ar 44100 output.wav -y
+ctest --test-dir build --output-on-failure
 ```
-- El juego no encuentra assets: asegurarse de ejecutar el binario desde la carpeta root de clonado del repo o copiar `assets/` junto al ejecutable.
 
----
+The suite checks the move generator against known perft node counts (start position, Kiwipete and four other standard test positions), plus FEN parsing, notation and the end-of-game rules.
 
-## Créditos
+`chess-perft` counts nodes for any position, which is handy when debugging the move generator:
 
-Proyecto desarrollado por **Fede Barrios** ([@fedebarriosd](https://github.com/fedebarriosd))
+```bash
+./build/chess-perft 6                                      # start position, depth 6
+./build/chess-perft --divide --fen "<FEN>" 4               # per-move breakdown
+```
 
----
+## Project layout
 
-## Licencia
-Este proyecto se distribuye bajo la **GNU Affero General Public License 3.0**.  
-Podés usarlo, modificarlo y redistribuirlo, pero cualquier trabajo derivado debe mantener la misma licencia.
+```
+src/core/    Rules engine: bitboards, attack tables, move generation, FEN, SAN, game state
+src/app/     raylib application: input handling (app.c), drawing (view.c), assets
+tests/       Engine tests (perft, rules)
+tools/       chess-perft command line tool
+assets/      Piece images, sound effects and fonts
+```
+
+## Notes on the rules
+
+Fifty-move and threefold-repetition draws are applied automatically (in official play they are claimed by a player, or applied at 75 moves and fivefold repetition). The game has no clock and no computer opponent.
+
+## Credits
+
+Written by **Fede Barrios** ([@fedebarriosd](https://github.com/fedebarriosd)). Piece artwork, the Inter typeface and raylib are third-party; see [CREDITS.md](CREDITS.md) for authors and licenses.
+
+## License
+
+Distributed under the **GNU Affero General Public License v3.0**. See [LICENSE](LICENSE).
