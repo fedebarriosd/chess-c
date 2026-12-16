@@ -378,7 +378,7 @@ static void draw_panel(App *app) {
                true))
         app->flipped = !app->flipped;
 
-    draw_text_centered(a, FONT_LABEL, "N new  \xC2\xB7  U undo  \xC2\xB7  F flip  \xC2\xB7  Ctrl+V paste FEN",
+    draw_text_centered(a, FONT_LABEL, "N new  \xC2\xB7  U undo  \xC2\xB7  F flip  \xC2\xB7  Q quit",
                        (Rectangle){panel.x, panel.y + panel.height - pad - footer_h, panel.width, footer_h},
                        COL_TEXT_MUTED);
 }

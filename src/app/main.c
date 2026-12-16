@@ -28,7 +28,7 @@ int main(int argc, char **argv) {
     App app;
     if (!app_init(&app, fen)) return 1;
 
-    while (!WindowShouldClose())
+    while (!app_should_quit(&app))
         app_frame(&app);
 
     app_shutdown(&app);

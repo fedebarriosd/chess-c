@@ -2,8 +2,6 @@
 
 A complete two-player chess game written in C11 with [raylib](https://www.raylib.com/), built on a small, fast and fully tested bitboard rules engine.
 
-[Leer en español](README.es.md)
-
 ![Chess screenshot](docs/screenshot.png)
 
 ## Features
@@ -69,11 +67,12 @@ cmake --install build --prefix ~/.local
 | Input | Action |
 | --- | --- |
 | Left click / drag | Select a piece, then click or drop it on a highlighted square |
-| Right click, `Esc` | Cancel the selection |
+| Right click, `Esc` | Cancel the selection or dialog |
 | `Q` `R` `B` `N` | Choose the promotion piece (or click it) |
 | `U`, `Backspace`, `←` | Undo the last move |
 | `N` | New game (press twice while a game is in progress) |
 | `F` | Flip the board |
+| `Q` | Quit |
 | `Ctrl+C` / `Ctrl+V` | Copy the current position as FEN / start from a FEN on the clipboard |
 | `F3` | Toggle the debug overlay (FPS, FEN) |
 

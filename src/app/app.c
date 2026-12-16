@@ -258,7 +258,9 @@ static void handle_keyboard(App *app) {
     const bool ctrl = IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL) ||
                       IsKeyDown(KEY_LEFT_SUPER) || IsKeyDown(KEY_RIGHT_SUPER);
 
-    if (ctrl && IsKeyPressed(KEY_C)) {
+    if (IsKeyPressed(KEY_Q)) {
+        app->quit_requested = true; /* (while promoting, Q picks the queen instead: handled above) */
+    } else if (ctrl && IsKeyPressed(KEY_C)) {
         char fen[FEN_MAX];
         position_to_fen(game_position(&app->game), fen, sizeof fen);
         SetClipboardText(fen);
@@ -342,6 +344,10 @@ void app_frame(App *app) {
     SetMouseCursor(app->want_cursor_hand || app->dragging ? MOUSE_CURSOR_POINTING_HAND
                                                           : MOUSE_CURSOR_DEFAULT);
     EndDrawing();
+}
+
+bool app_should_quit(const App *app) {
+    return app->quit_requested || WindowShouldClose();
 }
 
 void app_shutdown(App *app) {

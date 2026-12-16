@@ -50,12 +50,15 @@ typedef struct {
     bool list_follow;
     int list_seen_ply;
     bool want_cursor_hand;
+    bool quit_requested;
     bool click_consumed; /* the left press of this frame was already used by the board */
 } App;
 
 /* Creates the window and loads assets. `fen` may be NULL. Returns false on failure. */
 bool app_init(App *app, const char *fen);
 void app_frame(App *app);
+/* True once the window was closed or the user asked to quit. */
+bool app_should_quit(const App *app);
 void app_shutdown(App *app);
 
 /* Helpers shared between the controller (app.c) and the views (view.c). */
